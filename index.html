@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f6fb">
+  <title>长辈出行助手</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,600,0,0">
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#172033;font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;font-size:20px}
+    button,input{font:inherit}button:focus-visible,input:focus-visible{outline:4px solid #f4b942;outline-offset:3px}
+    .place{width:100%;min-height:62px;border:2px solid #d8e0eb;border-radius:16px;background:#fff;padding:13px 16px;font-size:20px;font-weight:700}
+    .coord{width:100%;min-height:52px;border:2px solid #d8e0eb;border-radius:12px;background:#fff;padding:10px 12px;font-size:18px}
+    .travel{min-height:112px;border:0;border-radius:22px;color:white;display:flex;align-items:center;justify-content:center;gap:18px;width:100%;padding:20px;font-size:clamp(25px,4vw,32px);font-weight:850;box-shadow:0 7px 0 #0f172a22;transition:transform .16s,filter .16s;cursor:pointer}
+    .travel:active{transform:translateY(5px) scale(.99);filter:brightness(.94)}.taxi{background:#1456c0}.bus{background:#087443}
+    .material-symbols-rounded{font-size:38px;line-height:1}.swap{width:58px;height:58px;border-radius:50%;background:#e7effb;color:#174b9b;display:grid;place-items:center;border:2px solid #c8d8f0}
+    .card{background:white;border:1px solid #e0e6ef;border-radius:22px;box-shadow:0 8px 24px #1e375e0e}
+    summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+    @media(max-width:520px){body{font-size:18px}.travel{min-height:100px}}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition-duration:.01ms!important}}
+  </style>
+</head>
+<body>
+<main class="mx-auto max-w-3xl px-4 py-6 sm:px-7 sm:py-10">
+  <header class="mb-6 text-center">
+    <div class="mx-auto mb-3 grid h-16 w-16 place-items-center rounded-2xl bg-blue-100 text-blue-800"><span class="material-symbols-rounded" style="font-size:42px">directions</span></div>
+    <p class="mb-1 text-lg font-bold tracking-widest text-blue-800">简单 · 安心 · 好操作</p>
+    <h1 class="text-4xl font-black sm:text-5xl">长辈出行助手</h1>
+    <p class="mt-3 text-xl font-semibold text-slate-600">填写地点，选择您要乘坐的交通方式</p>
+  </header>
+
+  <section class="card p-5 sm:p-7">
+    <div class="mb-5 flex items-center justify-between gap-3"><h2 class="text-2xl font-extrabold">今天要去哪里？</h2><span class="rounded-full bg-green-50 px-3 py-1 text-base font-bold text-green-800">路线信息</span></div>
+    <div class="grid grid-cols-[1fr_auto] items-center gap-3">
+      <div class="space-y-4">
+        <label class="block"><span class="mb-2 block text-lg font-extrabold text-slate-700">出发地</span><input id="originName" class="place" value="北京协和医院（东单院区）" autocomplete="street-address"></label>
+        <label class="block"><span class="mb-2 block text-lg font-extrabold text-slate-700">目的地</span><input id="destName" class="place" value="北京天安门广场" autocomplete="street-address"></label>
+      </div>
+      <div class="flex flex-col items-center gap-3 pt-8"><span class="text-sm font-bold text-slate-500">交换</span><button id="swapBtn" class="swap" type="button" aria-label="交换出发地和目的地"><span class="material-symbols-rounded">swap_vert</span></button></div>
+    </div>
+    <div class="mt-5 rounded-2xl bg-slate-50 p-4">
+      <div class="flex flex-wrap items-center justify-between gap-2"><span class="text-lg font-extrabold text-slate-700">两地直线距离</span><span id="distance" class="text-2xl font-black text-blue-800">计算中</span></div>
+      <p class="mt-1 text-sm leading-6 text-slate-500">这是根据坐标估算的直线距离，实际道路距离和乘车时间以高德地图为准。</p>
+    </div>
+    <details class="mt-5 rounded-2xl border-2 border-slate-200 bg-white p-4">
+      <summary class="flex items-center justify-between gap-3 text-lg font-extrabold"><span class="flex items-center gap-2"><span class="material-symbols-rounded text-blue-800">location_on</span>地点坐标设置</span><span class="material-symbols-rounded">expand_more</span></summary>
+      <p class="mt-3 text-base leading-6 text-slate-600">请填写高德地图坐标：经度在前，纬度在后。以下为演示坐标，正式使用前请替换为准确坐标。</p>
+      <div class="mt-4 grid gap-4 sm:grid-cols-2">
+        <div><p class="mb-2 font-bold">出发地坐标</p><label class="mb-2 block text-base text-slate-600" for="originLon">经度</label><input id="originLon" class="coord" type="number" step="any" value="116.4180"><label class="mb-2 mt-3 block text-base text-slate-600" for="originLat">纬度</label><input id="originLat" class="coord" type="number" step="any" value="39.9120"></div>
+        <div><p class="mb-2 font-bold">目的地坐标</p><label class="mb-2 block text-base text-slate-600" for="destLon">经度</label><input id="destLon" class="coord" type="number" step="any" value="116.3974"><label class="mb-2 mt-3 block text-base text-slate-600" for="destLat">纬度</label><input id="destLat" class="coord" type="number" step="any" value="39.9087"></div>
+      </div>
+      <p class="mt-3 text-sm text-slate-500">坐标应使用高德坐标系（GCJ-02）。</p>
+    </details>
+  </section>
+
+  <section class="mt-6">
+    <h2 class="mb-4 text-center text-2xl font-black">请选择出行方式</h2>
+    <div class="grid gap-4 sm:grid-cols-2">
+      <button id="taxiBtn" class="travel taxi" type="button"><span class="material-symbols-rounded" style="font-size:46px">local_taxi</span><span class="text-left"><span class="block">一键打车</span><span class="mt-1 block text-base font-semibold opacity-90">打开高德驾车路线</span></span></button>
+      <button id="busBtn" class="travel bus" type="button"><span class="material-symbols-rounded" style="font-size:46px">directions_bus</span><span class="text-left"><span class="block">一键公交</span><span class="mt-1 block text-base font-semibold opacity-90">查看公交和地铁路线</span></span></button>
+    </div>
+    <p id="message" class="mt-4 min-h-7 text-center text-lg font-bold" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="card mt-6 p-5 sm:p-6"><div class="flex items-start gap-3"><span class="material-symbols-rounded mt-1 text-blue-800">info</span><div><h2 class="text-xl font-extrabold">使用小提示</h2><ul class="mt-2 list-disc space-y-2 pl-5 text-base leading-7 text-slate-700"><li>蓝色按钮打开高德地图驾车路线。</li><li>绿色按钮打开高德地图公交路线。</li><li>手机安装了高德地图时，系统会尝试唤起 App。</li><li>如果没有自动打开，请在浏览器页面中继续操作。</li></ul></div></div></section>
+  <footer class="py-7 text-center text-sm text-slate-500">长辈出行助手 · 让每一次出门都更简单</footer>
+</main>
+<script type="module">
+import { animate } from "https://cdn.jsdelivr.net/npm/motion@12.23.24/+esm";
+const $=id=>document.getElementById(id);
+function point(prefix){return{name:$ (prefix+"Name").value.trim(),lon:Number($(prefix+"Lon").value),lat:Number($(prefix+"Lat").value)}}
+function valid(p){return p.name&&Number.isFinite(p.lon)&&p.lon>=-180&&p.lon<=180&&Number.isFinite(p.lat)&&p.lat>=-90&&p.lat<=90}
+function km(a,b){const r=v=>v*Math.PI/180,dl=r(b.lat-a.lat),dn=r(b.lon-a.lon),x=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dn/2)**2;return 6371*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))}
+function update(){const a=point("origin"),b=point("dest");$("distance").textContent=valid(a)&&valid(b)?(km(a,b)<1?"约 "+Math.round(km(a,b)*1000)+" 米":"约 "+km(a,b).toFixed(1)+" 公里"):"待填写坐标"}
+function message(t,error=true){$("message").textContent=t;$("message").className="mt-4 min-h-7 text-center text-lg font-bold "+(error?"text-red-700":"text-green-800")}
+function go(mode){const a=point("origin"),b=point("dest");if(!valid(a)||!valid(b)){message("请检查地点名称和经纬度，确保填写正确。");return}if(a.lon===b.lon&&a.lat===b.lat){message("出发地和目的地相同，请重新填写。");return}const q=new URLSearchParams({from:a.lon+","+a.lat+","+a.name,to:b.lon+","+b.lat+","+b.name,mode,policy:"0",src:"elderly-travel-assistant",callnative:"1"});message(mode==="bus"?"正在打开公交路线……":"正在打开驾车路线……",false);window.open("https://uri.amap.com/navigation?"+q.toString(),"_blank","noopener,noreferrer")}
+$("taxiBtn").addEventListener("click",()=>go("car"));$("busBtn").addEventListener("click",()=>go("bus"));
+$("swapBtn").addEventListener("click",()=>{[["originName","destName"],["originLon","destLon"],["originLat","destLat"]].forEach(([a,b])=>{const v=$(a).value;$(a).value=$(b).value;$(b).value=v});update();message("出发地和目的地已交换。",false);animate($("swapBtn"),{rotate:[0,180,360]},{duration:.45})});
+["originName","destName","originLon","originLat","destLon","destLat"].forEach(id=>$(id).addEventListener("input",update));
+animate("main > section, header",{opacity:[0,1],y:[12,0]},{duration:.55,delay:.08});update();
+</script>
+</body>
+</html>
